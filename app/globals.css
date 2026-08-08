@@ -1,0 +1,329 @@
+@import 'tailwindcss';
+
+/* ------------------------------------------------------------------
+   NOIRÉ — design tokens
+   ------------------------------------------------------------------ */
+@theme {
+  --color-void: #080808;
+  --color-surface: #111111;
+  --color-elevated: #181818;
+  --color-bone: #f5f1e8;
+  --color-muted: #a8a39a;
+  /* Claret carries all accent text and fills — light enough to clear AA (4.8:1)
+     on --color-void, which a true burgundy cannot do at 10px uppercase. */
+  --color-wine: #c45a68;
+  --color-wine-deep: #8e2d3d;
+  --color-sage: #6f7a65;
+
+  --color-line: rgba(245, 241, 232, 0.09);
+  --color-line-strong: rgba(245, 241, 232, 0.18);
+
+  --font-display: var(--font-cormorant), 'Cormorant Garamond', ui-serif, Georgia, serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --ease-luxe: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-inout-luxe: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --breakpoint-xs: 30rem;
+}
+
+/* ------------------------------------------------------------------
+   Base
+   ------------------------------------------------------------------ */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  :root {
+    color-scheme: dark;
+    --nav-h: 5.25rem;
+    /* fractalNoise tile — cheaper than shipping a PNG and never blurs */
+    --grain-url: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scrollbar-color: var(--color-wine-deep) var(--color-void);
+  }
+
+  /* Lenis drives scroll; native smooth would fight it. */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
+
+  body {
+    background-color: var(--color-void);
+    color: var(--color-bone);
+    font-family: var(--font-sans);
+    font-synthesis-weight: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: var(--color-wine);
+    color: var(--color-void);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    line-height: 0.94;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  img {
+    max-width: 100%;
+    display: block;
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--color-wine);
+    outline-offset: 3px;
+    border-radius: 1px;
+  }
+
+  /* The custom cursor replaces the native one only where it actually renders. */
+  @media (hover: hover) and (pointer: fine) {
+    html.has-custom-cursor,
+    html.has-custom-cursor * {
+      cursor: none !important;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------
+   Components / utilities
+   ------------------------------------------------------------------ */
+@layer components {
+  .shell {
+    width: 100%;
+    margin-inline: auto;
+    padding-inline: 1.5rem;
+    max-width: 96rem;
+  }
+  @media (min-width: 48rem) {
+    .shell {
+      padding-inline: 2.5rem;
+    }
+  }
+  @media (min-width: 80rem) {
+    .shell {
+      padding-inline: 4rem;
+    }
+  }
+
+  /* Small uppercase editorial label */
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.625rem;
+    font-weight: 500;
+    letter-spacing: 0.34em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+  @media (min-width: 48rem) {
+    .eyebrow {
+      font-size: 0.6875rem;
+    }
+  }
+
+  .eyebrow-wine {
+    color: var(--color-wine);
+  }
+
+  /* Fluid editorial display sizes */
+  .display-xl {
+    font-size: clamp(2.75rem, 10.5vw, 10rem);
+    line-height: 0.88;
+    letter-spacing: -0.035em;
+  }
+  .display-lg {
+    font-size: clamp(2.5rem, 8.2vw, 8rem);
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+  }
+  .display-md {
+    font-size: clamp(2rem, 5.4vw, 4.75rem);
+    line-height: 0.96;
+    letter-spacing: -0.025em;
+  }
+  .display-sm {
+    font-size: clamp(1.5rem, 3.2vw, 2.75rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  .body-lg {
+    font-size: clamp(0.95rem, 1.15vw, 1.125rem);
+    line-height: 1.75;
+    color: var(--color-muted);
+    font-weight: 300;
+  }
+
+  .rule {
+    height: 1px;
+    width: 100%;
+    background: var(--color-line);
+  }
+}
+
+@utility text-balance-tight {
+  text-wrap: balance;
+}
+
+/* Film grain overlay — animated by stepping a tiny transform, GPU only. */
+.grain::after {
+  content: '';
+  position: fixed;
+  inset: -150%;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.03;
+  background-image: var(--grain-url);
+  background-repeat: repeat;
+  background-size: 180px 180px;
+  animation: grain-shift 800ms steps(4) infinite;
+  will-change: transform;
+}
+
+@keyframes grain-shift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  25% {
+    transform: translate3d(-3%, 2%, 0);
+  }
+  50% {
+    transform: translate3d(2%, -3%, 0);
+  }
+  75% {
+    transform: translate3d(-2%, -2%, 0);
+  }
+  100% {
+    transform: translate3d(3%, 1%, 0);
+  }
+}
+
+@keyframes fadeIn {
+  to {
+    opacity: 1;
+  }
+}
+
+/* Vertical marquee-free ambient shimmer used behind large type */
+@keyframes wine-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.28;
+  }
+  50% {
+    transform: translate3d(4%, -6%, 0) scale(1.12);
+    opacity: 0.42;
+  }
+}
+
+.ambient-glow {
+  animation: wine-drift 18s var(--ease-inout-luxe) infinite;
+  will-change: transform, opacity;
+}
+
+/* Horizontal marquee for testimonial / award ribbons */
+@keyframes marquee-x {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-track {
+  animation: marquee-x var(--marquee-duration, 48s) linear infinite;
+  will-change: transform;
+}
+
+.marquee-host:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Testimonial countdown — a CSS animation so hover can genuinely freeze it */
+@keyframes fill-x {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+.countdown-fill {
+  animation: fill-x var(--countdown-duration, 6.8s) linear forwards;
+}
+
+.countdown-paused .countdown-fill {
+  animation-play-state: paused;
+}
+
+/* Underline that wipes in from the left on hover/focus */
+.link-wipe {
+  position: relative;
+}
+.link-wipe::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -0.35em;
+  height: 1px;
+  width: 100%;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.6s var(--ease-luxe);
+}
+.link-wipe:hover::after,
+.link-wipe:focus-visible::after,
+.link-wipe[data-active='true']::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Clip-path mask reveal driven by GSAP / Framer */
+.mask-reveal {
+  clip-path: inset(0 0 100% 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .grain::after {
+    animation: none;
+  }
+}
